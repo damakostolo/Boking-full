@@ -1,0 +1,172 @@
+.footer {
+  width: 100%;
+  padding: 60px 0;
+  background: #fff;
+  border-top: 1px solid #e5e5e8;
+}
+
+.container {
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.desktopGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 40px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.columnTitle {
+  margin: 0 0 8px;
+  color: #717171;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.link {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  line-height: 24px;
+  color: #717171;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: #222222;
+}
+
+.mobileAccordion {
+  display: none;
+}
+
+.mobileSection {
+  border-top: 1px solid #e5e5e8;
+}
+
+.mobileTrigger {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mobileTitle {
+  color: #5f5f63;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.mobileChevron {
+  width: 18px;
+  height: 18px;
+  color: #8b8b90;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.mobileChevronOpen {
+  transform: rotate(180deg);
+}
+
+.mobileContent {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+}
+
+.mobileContentOpen {
+  max-height: 420px;
+}
+
+.mobileLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 16px;
+}
+
+.mobileLink {
+  color: #7f7f84;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.mobileStaticLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e8;
+}
+
+.mobileStaticLink {
+  color: #7f7f84;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+/* tablet */
+@media (max-width: 1024px) {
+  .desktopGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* mobile */
+@media (max-width: 800px) {
+  .footer {
+    padding: 0 16px 24px;
+  }
+
+  .desktopGrid {
+    display: none;
+  }
+
+  .mobileAccordion {
+    display: block;
+  }
+}
+
+@media (max-width: 430px) {
+  .footer {
+    padding: 0 14px 22px;
+  }
+
+  .mobileTrigger {
+    min-height: 48px;
+  }
+
+  .mobileTitle {
+    font-size: 14px;
+  }
+
+  .mobileLink,
+  .mobileStaticLink {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}

@@ -1,0 +1,115 @@
+.wrapper {
+  width: 100%;
+  margin-top: 80px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: #717171;
+  margin: 0 0 28px;
+}
+
+.features {
+  width: min(100%, 1136px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.item {
+  min-height: 208px;
+  border: 1px solid #dddddd;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 24px;
+  text-align: center;
+  background: #ffffff;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.text {
+  margin: 0;
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: #717171;
+}
+
+@media (max-width: 1180px) {
+  .features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .wrapper {
+    margin-top: 64px;
+  }
+
+  .features {
+    width: min(100%, 560px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .item:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 460px) {
+  .wrapper {
+    padding: 0 12px;
+  }
+
+  .title {
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+
+  .features {
+    width: min(100%, 400px);
+    gap: 12px;
+  }
+
+  .item {
+    min-height: 200px;
+    gap: 16px;
+    padding: 24px 16px;
+  }
+
+  .item:last-child {
+    min-height: 156px;
+  }
+
+  .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .text {
+    font-size: 15px;
+    max-width: 140px;
+  }
+
+  .item:last-child .text {
+    max-width: 220px;
+  }
+}

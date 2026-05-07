@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String             @id
+  fullName          String             @map("full_name")
+  email             String             @unique
+  passwordHash      String             @map("password_hash")
+  role              String             @default("User")
+  verified          Boolean            @default(false)
+  phone             String?
+  country           String?
+  preferredCurrency String             @default("USD") @map("preferred_currency")
+  birthday          DateTime?          @db.Date
+  isBlocked         Boolean            @default(false) @map("is_blocked")
+  pictureUrl        String?            @map("picture_url")
+  googleSubjectId   String?            @map("google_subject_id")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bookings          Booking[]
+  favorites         Favorite[]
+  refreshTokens     RefreshToken[]
+  reviews           Review[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model EmailVerificationCode {
+  email     String   @id
+  code      String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("email_verification_codes")
+}
+
+model PasswordResetCode {
+  email     String   @id
+  code      String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("password_reset_codes")
+}
+
+model Hotel {
+  id                 String     @id
+  name               String
+  city               String
+  country            String
+  address            String?
+  pricePerNight      Decimal    @default(0) @map("price_per_night") @db.Decimal(10, 2)
+  rating             Decimal    @default(0) @db.Decimal(3, 1)
+  reviewCount        Int        @default(0) @map("review_count")
+  distanceToCenterKm Decimal    @default(0) @map("distance_to_center_km") @db.Decimal(6, 2)
+  tags               String[]   @default([])
+  amenities          String[]   @default([])
+  description        String     @default("")
+  images             String[]   @default([])
+  scoreItems         Json       @default("[]") @map("score_items")
+  facilities         Json       @default("[]")
+  importantInfo      Json       @default("[]") @map("important_info")
+  nearby             Json       @default("[]")
+  faqs               Json       @default("[]")
+  isDeleted          Boolean    @default(false) @map("is_deleted")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bookings           Booking[]
+  favorites          Favorite[]
+  reviews            Review[]
+  rooms              Room[]
+
+  @@map("hotels")
+}
+
+model Room {
+  id               String    @id
+  hotelId          String    @map("hotel_id")
+  image            String?
+  name             String
+  beds             String
+  price            Decimal   @db.Decimal(10, 2)
+  maxGuests        Int       @default(2) @map("max_guests")
+  freeCancellation Boolean   @default(true) @map("free_cancellation")
+  displayOrder     Int       @default(0) @map("display_order")
+  isDeleted        Boolean   @default(false) @map("is_deleted")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bookings         Booking[]
+  hotel            Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId], map: "idx_rooms_hotel_id")
+  @@map("rooms")
+}
+
+model Booking {
+  id           String   @id
+  userId       String   @map("user_id")
+  hotelId      String   @map("hotel_id")
+  roomId       String   @map("room_id")
+  checkIn      DateTime @map("check_in") @db.Date
+  checkOut     DateTime @map("check_out") @db.Date
+  guests       Int
+  status       String   @default("confirmed")
+  totalPrice   Decimal  @map("total_price") @db.Decimal(10, 2)
+  currency     String   @default("USD")
+  travelerName String?  @map("traveler_name")
+  contactEmail String?  @map("contact_email")
+  contactPhone String?  @map("contact_phone")
+  country      String?
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  hotel        Hotel    @relation(fields: [hotelId], references: [id])
+  room         Room     @relation(fields: [roomId], references: [id])
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_bookings_user_id")
+  @@index([roomId, checkIn, checkOut], map: "idx_bookings_room_dates")
+  @@map("bookings")
+}
+
+model Favorite {
+  userId    String   @map("user_id")
+  hotelId   String   @map("hotel_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, hotelId])
+  @@map("favorites")
+}
+
+model Review {
+  id        String   @id
+  hotelId   String   @map("hotel_id")
+  userId    String?  @map("user_id")
+  author    String
+  rating    Int
+  text      String
+  isDeleted Boolean  @default(false) @map("is_deleted")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([hotelId], map: "idx_reviews_hotel_id")
+  @@index([userId], map: "idx_reviews_user_id")
+  @@map("reviews")
+}

@@ -1,0 +1,33 @@
+.hero {
+  position: relative;
+  width: 100%;
+}
+
+.heroImage {
+  width: 100%;
+  max-width: 1920px;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+
+.searchWrapper {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  width: min(100% - 24px, 1200px);
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .heroImage {
+    height: 96px;
+  }
+
+  .searchWrapper {
+    width: calc(100% - 24px);
+    transform: translate(-50%, 36%);
+  }
+}

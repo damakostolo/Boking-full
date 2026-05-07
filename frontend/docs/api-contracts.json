@@ -1,0 +1,711 @@
+{
+  "meta": {
+    "name": "Hotel for you API contracts",
+    "version": "1.0.0",
+    "baseUrl": "/api",
+    "description": "Contract definitions inferred from Figma booking/account/auth flows",
+    "auth": {
+      "type": "Bearer access token + refresh token",
+      "accessHeader": "Authorization: Bearer <token>",
+      "refreshHeader": "x-refresh-token: <token>"
+    }
+  },
+  "endpoints": [
+    {
+      "id": "auth.signUp",
+      "method": "POST",
+      "endpoint": "/auth/sign-up",
+      "purpose": "Create a new account and trigger email verification",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {
+        "email": "string (required)",
+        "password": "string min 8 (required)",
+        "fullName": "string (required)",
+        "acceptPrivacy": "boolean (required)"
+      },
+      "successResponse": {
+        "status": 201,
+        "body": {
+          "message": "Account created. Verification required.",
+          "userId": "usr_123",
+          "requiresVerification": true
+        }
+      },
+      "errorResponse": {
+        "status": 409,
+        "body": {
+          "code": "EMAIL_ALREADY_EXISTS",
+          "message": "Email is already registered"
+        }
+      }
+    },
+    {
+      "id": "auth.verifyEmail",
+      "method": "POST",
+      "endpoint": "/auth/verify-email",
+      "purpose": "Verify account email with one-time code",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {
+        "email": "string (required)",
+        "code": "string length 6 (required)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Email verified",
+          "verified": true
+        }
+      },
+      "errorResponse": {
+        "status": 400,
+        "body": {
+          "code": "INVALID_CODE",
+          "message": "Verification code is invalid or expired"
+        }
+      }
+    },
+    {
+      "id": "auth.signIn",
+      "method": "POST",
+      "endpoint": "/auth/sign-in",
+      "purpose": "Authenticate user and create session tokens",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {
+        "email": "string (required)",
+        "password": "string (required)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "accessToken": "jwt-like string",
+          "refreshToken": "opaque refresh token",
+          "expiresIn": 3600,
+          "user": {
+            "id": "usr_123",
+            "email": "user@example.com",
+            "fullName": "User Name",
+            "verified": true
+          }
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "INVALID_CREDENTIALS",
+          "message": "Incorrect email or password"
+        }
+      }
+    },
+    {
+      "id": "auth.signOut",
+      "method": "POST",
+      "endpoint": "/auth/sign-out",
+      "purpose": "Invalidate active session and tokens",
+      "headers": {
+        "Authorization": "Bearer <accessToken>",
+        "x-refresh-token": "<refreshToken>"
+      },
+      "authRequirements": {
+        "required": true,
+        "roles": ["user"]
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Signed out"
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "INVALID_SESSION",
+          "message": "Session already expired"
+        }
+      }
+    },
+    {
+      "id": "auth.refreshToken",
+      "method": "POST",
+      "endpoint": "/auth/refresh-token",
+      "purpose": "Exchange refresh token for new access token",
+      "headers": {
+        "x-refresh-token": "<refreshToken>"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "accessToken": "new-access-token",
+          "expiresIn": 3600
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "REFRESH_TOKEN_EXPIRED",
+          "message": "Refresh token is invalid or expired"
+        }
+      }
+    },
+    {
+      "id": "auth.sessionCheck",
+      "method": "GET",
+      "endpoint": "/auth/session",
+      "purpose": "Validate current access token and return session state",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "active": true,
+          "user": {
+            "id": "usr_123",
+            "email": "user@example.com",
+            "fullName": "User Name"
+          }
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "SESSION_EXPIRED",
+          "message": "Access token is not valid"
+        }
+      }
+    },
+    {
+      "id": "auth.getCurrentUser",
+      "method": "GET",
+      "endpoint": "/users/me",
+      "purpose": "Fetch current user profile",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "id": "usr_123",
+          "fullName": "User Name",
+          "email": "user@example.com",
+          "phone": "+380...",
+          "country": "Ukraine",
+          "preferredCurrency": "USD",
+          "birthday": "1998-04-21"
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "USER_NOT_FOUND",
+          "message": "Current user profile was not found"
+        }
+      }
+    },
+    {
+      "id": "auth.updateProfile",
+      "method": "PATCH",
+      "endpoint": "/users/me",
+      "purpose": "Update editable fields of current user profile",
+      "headers": {
+        "Authorization": "Bearer <accessToken>",
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {
+        "fullName": "string (optional)",
+        "phone": "string (optional)",
+        "country": "string (optional)",
+        "preferredCurrency": "string (optional)",
+        "birthday": "ISO date string (optional)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Profile updated",
+          "profile": {
+            "id": "usr_123",
+            "fullName": "Updated Name"
+          }
+        }
+      },
+      "errorResponse": {
+        "status": 422,
+        "body": {
+          "code": "VALIDATION_ERROR",
+          "message": "One or more profile fields are invalid"
+        }
+      }
+    },
+    {
+      "id": "auth.requestPasswordReset",
+      "method": "POST",
+      "endpoint": "/auth/reset-password/request",
+      "purpose": "Send password reset code to user email",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {
+        "email": "string (required)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Reset instructions sent"
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "EMAIL_NOT_FOUND",
+          "message": "No account found for provided email"
+        }
+      }
+    },
+    {
+      "id": "auth.confirmPasswordReset",
+      "method": "POST",
+      "endpoint": "/auth/reset-password/confirm",
+      "purpose": "Reset password by verification code",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {
+        "email": "string (required)",
+        "code": "string length 6 (required)",
+        "newPassword": "string min 8 (required)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Password changed successfully"
+        }
+      },
+      "errorResponse": {
+        "status": 400,
+        "body": {
+          "code": "INVALID_RESET_CODE",
+          "message": "Code is invalid or expired"
+        }
+      }
+    },
+    {
+      "id": "hotels.search",
+      "method": "GET",
+      "endpoint": "/hotels",
+      "purpose": "Search and filter available hotels",
+      "headers": {},
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {
+        "destination": "string",
+        "checkIn": "ISO date",
+        "checkOut": "ISO date",
+        "guests": "number",
+        "minPrice": "number",
+        "maxPrice": "number",
+        "minRating": "number",
+        "sortBy": "price_asc | price_desc | rating_desc | distance_asc",
+        "amenities": "comma-separated string"
+      },
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "hot_1",
+              "name": "Sea View Hotel",
+              "city": "Kyiv",
+              "pricePerNight": 130,
+              "rating": 4.5
+            }
+          ],
+          "total": 12,
+          "page": 1,
+          "pageSize": 12
+        }
+      },
+      "errorResponse": {
+        "status": 400,
+        "body": {
+          "code": "INVALID_FILTERS",
+          "message": "Some search filters are invalid"
+        }
+      }
+    },
+    {
+      "id": "hotels.getById",
+      "method": "GET",
+      "endpoint": "/hotels/:hotelId",
+      "purpose": "Fetch hotel details page payload",
+      "headers": {},
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "id": "hot_1",
+          "name": "Sea View Hotel",
+          "description": "Detailed hotel description",
+          "amenities": ["Wi-Fi", "Parking"],
+          "rooms": [
+            {
+              "id": "room_1",
+              "name": "Suite",
+              "price": 190
+            }
+          ]
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "HOTEL_NOT_FOUND",
+          "message": "Hotel not found"
+        }
+      }
+    },
+    {
+      "id": "hotels.getReviews",
+      "method": "GET",
+      "endpoint": "/hotels/:hotelId/reviews",
+      "purpose": "Fetch reviews for a specific hotel",
+      "headers": {},
+      "authRequirements": {
+        "required": false
+      },
+      "queryParams": {
+        "limit": "number",
+        "offset": "number"
+      },
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "rev_1",
+              "author": "John",
+              "rating": 4,
+              "text": "Great location"
+            }
+          ],
+          "total": 24
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "HOTEL_NOT_FOUND",
+          "message": "Hotel not found"
+        }
+      }
+    },
+    {
+      "id": "bookings.create",
+      "method": "POST",
+      "endpoint": "/bookings",
+      "purpose": "Create booking from selected hotel/room and dates",
+      "headers": {
+        "Authorization": "Bearer <accessToken>",
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {
+        "hotelId": "string (required)",
+        "roomId": "string (required)",
+        "checkIn": "ISO date (required)",
+        "checkOut": "ISO date (required)",
+        "guests": "number (required)",
+        "notes": "string (optional)"
+      },
+      "successResponse": {
+        "status": 201,
+        "body": {
+          "id": "bok_123",
+          "status": "confirmed",
+          "totalPrice": 390,
+          "currency": "USD"
+        }
+      },
+      "errorResponse": {
+        "status": 409,
+        "body": {
+          "code": "ROOM_UNAVAILABLE",
+          "message": "Selected room is no longer available"
+        }
+      }
+    },
+    {
+      "id": "bookings.getMine",
+      "method": "GET",
+      "endpoint": "/bookings/me",
+      "purpose": "Fetch current user bookings",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {
+        "status": "upcoming | completed | canceled"
+      },
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "bok_123",
+              "hotelId": "hot_1",
+              "status": "confirmed"
+            }
+          ]
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Login required"
+        }
+      }
+    },
+    {
+      "id": "bookings.cancel",
+      "method": "POST",
+      "endpoint": "/bookings/:bookingId/cancel",
+      "purpose": "Cancel an existing booking",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {
+        "reason": "string (optional)"
+      },
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Booking canceled",
+          "status": "canceled"
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "BOOKING_NOT_FOUND",
+          "message": "Booking not found"
+        }
+      }
+    },
+    {
+      "id": "favorites.getMine",
+      "method": "GET",
+      "endpoint": "/favorites",
+      "purpose": "Fetch favorite hotels for current user",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "hotelId": "hot_1"
+            }
+          ]
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Login required"
+        }
+      }
+    },
+    {
+      "id": "favorites.add",
+      "method": "POST",
+      "endpoint": "/favorites/:hotelId",
+      "purpose": "Add hotel to user favorites",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 201,
+        "body": {
+          "message": "Added to favorites"
+        }
+      },
+      "errorResponse": {
+        "status": 409,
+        "body": {
+          "code": "ALREADY_IN_FAVORITES",
+          "message": "Hotel already in favorites"
+        }
+      }
+    },
+    {
+      "id": "favorites.remove",
+      "method": "DELETE",
+      "endpoint": "/favorites/:hotelId",
+      "purpose": "Remove hotel from user favorites",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "message": "Removed from favorites"
+        }
+      },
+      "errorResponse": {
+        "status": 404,
+        "body": {
+          "code": "FAVORITE_NOT_FOUND",
+          "message": "Hotel is not in favorites"
+        }
+      }
+    },
+    {
+      "id": "reviews.create",
+      "method": "POST",
+      "endpoint": "/reviews",
+      "purpose": "Create user review after booking",
+      "headers": {
+        "Authorization": "Bearer <accessToken>",
+        "Content-Type": "application/json"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {
+        "hotelId": "string (required)",
+        "bookingId": "string (required)",
+        "rating": "number 1..5 (required)",
+        "text": "string max 500 (required)"
+      },
+      "successResponse": {
+        "status": 201,
+        "body": {
+          "id": "rev_123",
+          "message": "Review published"
+        }
+      },
+      "errorResponse": {
+        "status": 403,
+        "body": {
+          "code": "REVIEW_NOT_ALLOWED",
+          "message": "Only completed bookings can be reviewed"
+        }
+      }
+    },
+    {
+      "id": "reviews.getMine",
+      "method": "GET",
+      "endpoint": "/reviews/me",
+      "purpose": "Fetch current user reviews",
+      "headers": {
+        "Authorization": "Bearer <accessToken>"
+      },
+      "authRequirements": {
+        "required": true
+      },
+      "queryParams": {},
+      "requestBody": {},
+      "successResponse": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "rev_123",
+              "hotelId": "hot_1",
+              "rating": 5,
+              "text": "Perfect"
+            }
+          ]
+        }
+      },
+      "errorResponse": {
+        "status": 401,
+        "body": {
+          "code": "UNAUTHORIZED",
+          "message": "Login required"
+        }
+      }
+    }
+  ]
+}

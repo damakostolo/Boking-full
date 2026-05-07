@@ -1,0 +1,168 @@
+.header {
+  width: 100%;
+  height: 80px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.container {
+  max-width: 1920px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 56px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.logoBlack {
+  font-size: 21px;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.logoAccent {
+  font-size: 21px;
+  font-weight: 700;
+  color: #5b2cff;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.langButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.flag {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
+
+.authLink {
+  min-height: 32px;
+  padding: 0 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 13px;
+  font-weight: 400;
+  color: #4a4a4a;
+  text-decoration: none;
+  background: #ffffff;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.authLink:hover {
+  background: #f7f7f7;
+  border-color: #cfcfcf;
+}
+
+.profileButton {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7d7d7d;
+  text-decoration: none;
+}
+
+.profileIcon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  .logoBlack,
+  .logoAccent {
+    font-size: 18px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .authLink {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 430px) {
+  .header {
+    height: 72px;
+  }
+
+  .container {
+    padding: 0 14px;
+  }
+
+  .logoBlack,
+  .logoAccent {
+    font-size: 16px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .authLink {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-radius: 14px;
+  }
+
+  .flag {
+    width: 18px;
+    height: 18px;
+  }
+
+  .profileButton {
+    width: 22px;
+    height: 22px;
+  }
+
+  .profileIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ProfileGlyph {
+    padding-left: 30px;
+  }
+}

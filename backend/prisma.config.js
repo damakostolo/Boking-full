@@ -1,0 +1,14 @@
+import "dotenv/config";
+import { defineConfig } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations",
+    seed: "node src/db/seed.js"
+  },
+  engine: "classic",
+  datasource: {
+    url: process.env.DATABASE_URL
+  }
+});

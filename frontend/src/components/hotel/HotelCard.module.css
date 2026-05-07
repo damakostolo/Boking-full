@@ -1,0 +1,206 @@
+.card {
+  width: 100%;
+  max-width: 272px;
+  display: flex;
+  flex-direction: column;
+  font-family: "Nunito Sans", sans-serif;
+  background: transparent;
+}
+
+.media {
+  position: relative;
+  width: 100%;
+  height: 248px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #d9d9d9;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.favoriteButton {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(113, 113, 113, 0.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.favoriteIcon {
+  font-size: 20px;
+  line-height: 1;
+  color: #ffffff;
+  opacity: 0.95;
+}
+
+.favoriteActive {
+  color: #7b61ff;
+}
+
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #222222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 2;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+}
+
+.media:hover .navButton {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.navLeft {
+  left: 10px;
+}
+
+.navRight {
+  right: 10px;
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: 11px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 0;
+  cursor: pointer;
+}
+
+.dotActive {
+  background: #ffffff;
+}
+
+.content {
+  padding-top: 10px;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin-bottom: 6px;
+}
+
+.star {
+  font-size: 13px;
+  line-height: 1;
+  color: #d7cffd;
+}
+
+.starFilled {
+  color: #7b61ff;
+}
+
+.titleLink {
+  text-decoration: none;
+}
+
+.title {
+  margin: 0;
+  color: #222222;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.distance {
+  margin: 6px 0 0;
+  color: #717171;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 400;
+}
+
+.price {
+  margin: 6px 0 0;
+  color: #222222;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  .card {
+    max-width: 100%;
+  }
+
+  .media {
+    height: 220px;
+  }
+
+  .title,
+  .distance,
+  .price {
+    font-size: 15px;
+  }
+
+  .navButton {
+    opacity: 1;
+    pointer-events: auto;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .media {
+    height: 200px;
+    border-radius: 12px;
+  }
+
+  .content {
+    padding-top: 9px;
+  }
+
+  .title,
+  .distance,
+  .price {
+    font-size: 14px;
+  }
+
+  .stars {
+    margin-bottom: 5px;
+  }
+}
